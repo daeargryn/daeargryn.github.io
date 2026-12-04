@@ -1,130 +1,9 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bus Crotone – Aeroporto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<style>
-/* Layout: palina di fermata — testata con badge destinazioni, selettori, filtro destinazione, lista corse a righe espandibili in timeline */
-:root{
-  color-scheme:light;
-  --bg:#f3f5f4; --surface:#ffffff; --fg:#17201f; --muted:#5d6b69; --line:#d6dddb;
-  --accent:#0d6b63; --accent-soft:#dcefec; --signal:#c86a00; --signal-soft:#fbead3;
-  --lFCO:#0d6b63; --lBGY:#2f5fb3; --lBLQ:#8a3b8f; --lTRN:#5b7a1e; --lMXP:#b0316a;
-  --on-badge:#ffffff;
-  --f-display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --f-body:"Atkinson Hyperlegible",system-ui,sans-serif;
-  --f-time:"IBM Plex Mono",ui-monospace,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1515; --surface:#172020; --fg:#e6eeec; --muted:#93a3a0; --line:#2a3735;
-  --accent:#4fbfb2; --accent-soft:#16312e; --signal:#f0a24a; --signal-soft:#3a2a14;
-  --lFCO:#4fbfb2; --lBGY:#7fa6ee; --lBLQ:#d48ad8; --lTRN:#a9c95a; --lMXP:#ee8fb8;
-  --on-badge:#0f1515; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f1515; --surface:#172020; --fg:#e6eeec; --muted:#93a3a0; --line:#2a3735;
-  --accent:#4fbfb2; --accent-soft:#16312e; --signal:#f0a24a; --signal-soft:#3a2a14;
-  --lFCO:#4fbfb2; --lBGY:#7fa6ee; --lBLQ:#d48ad8; --lTRN:#a9c95a; --lMXP:#ee8fb8;
-  --on-badge:#0f1515; color-scheme:dark}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-[hidden]{display:none!important}
-.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  display:flex;flex-direction:column;gap:16px}
-header{display:flex;gap:14px;align-items:center}
-.badges{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap}
-.lb{font-family:var(--f-display);font-weight:700;color:var(--on-badge);border-radius:6px;line-height:1.2;display:inline-block;text-align:center}
-.lb.big{font-size:22px;padding:1px 8px}
-.lb.sm{font-size:15px;padding:0 6px;min-width:36px}
-.lb[data-l="FCO"]{background:var(--lFCO)}.lb[data-l="BGY"]{background:var(--lBGY)}.lb[data-l="BLQ"]{background:var(--lBLQ)}.lb[data-l="TRN"]{background:var(--lTRN)}.lb[data-l="MXP"]{background:var(--lMXP)}
-h1{font-family:var(--f-display);font-weight:600;font-size:26px;margin:0;line-height:1.1;text-wrap:balance}
-.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
-.picker{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;
-  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
-.field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.field label,.flabel{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
-.hint{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
-select{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;min-width:0}
-#swap{grid-row:1 / span 2;grid-column:2;align-self:center;width:44px;height:44px;border-radius:50%;
-  border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);font-size:20px;cursor:pointer}
-.lines{display:flex;flex-direction:column;gap:6px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:inherit;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);
-  border-radius:99px;padding:6px 14px;display:inline-flex;gap:8px;align-items:center;min-height:40px}
-.chip .n{font-weight:400;color:var(--muted);font-size:13px}
-.chip[aria-checked="true"]{border-color:var(--fg);background:var(--fg);color:var(--bg)}
-.chip[aria-checked="true"] .n{color:inherit;opacity:.75}
-.chip:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.opts{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.notice{background:var(--signal-soft);color:var(--fg);border-radius:10px;padding:10px 12px;font-size:14px}
-.list{display:flex;flex-direction:column;gap:8px}
-.trip{background:var(--surface);border:1px solid var(--line);border-left-width:5px;border-radius:12px;overflow:hidden}
-.trip[data-l="FCO"]{border-left-color:var(--lFCO)}.trip[data-l="BGY"]{border-left-color:var(--lBGY)}.trip[data-l="BLQ"]{border-left-color:var(--lBLQ)}.trip[data-l="TRN"]{border-left-color:var(--lTRN)}.trip[data-l="MXP"]{border-left-color:var(--lMXP)}
-.trip.past,.trip.off{opacity:.55}
-.trip.next{box-shadow:0 0 0 2px var(--signal)}
-.row{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;
-  grid-template-columns:auto auto 1fr auto;gap:4px 12px;align-items:center;padding:12px 14px}
-.times{font-family:var(--f-time);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center}
-.times .arr{color:var(--muted)}
-.meta{font-size:13px;color:var(--muted);min-width:0}
-.meta b{color:var(--fg);font-weight:700}
-.chev{color:var(--muted);transition:transform .2s}
-.trip.open .chev{transform:rotate(90deg)}
-.tags{grid-column:1 / -1;display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
-.tag.sig{background:var(--signal-soft);color:var(--signal)}
-.tag.warn{background:var(--signal-soft);color:var(--fg)}
-.route{border-top:1px solid var(--line);padding:10px 14px 14px;--lc:var(--accent)}
-.rhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:4px 0 8px}
-.rhead b{color:var(--fg)}
-.seg[data-l="FCO"]{--lc:var(--lFCO)}.seg[data-l="BGY"]{--lc:var(--lBGY)}.seg[data-l="BLQ"]{--lc:var(--lBLQ)}.seg[data-l="TRN"]{--lc:var(--lTRN)}.seg[data-l="MXP"]{--lc:var(--lMXP)}
-.stop{display:grid;grid-template-columns:52px 18px 1fr;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
-.stop .t{font-family:var(--f-time);font-variant-numeric:tabular-nums;text-align:right}
-.stop .dot{position:relative;height:100%;min-height:28px}
-.stop .dot::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
-.stop .dot::after{content:"";position:absolute;left:4px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--line);box-sizing:border-box}
-.stop.in{color:var(--fg)}
-.stop.in .dot::before{background:var(--lc)}
-.stop.in .dot::after{border-color:var(--lc)}
-.stop.end .dot::after{background:var(--lc)}
-.stop.end{font-weight:700}
-.stop.first .dot::before{top:50%}.stop.last .dot::before{bottom:50%}
-.stop .req{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
-.stop.skip .nm{text-decoration:line-through}
-.sep{font-size:12px;color:var(--signal);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:10px 0 4px}
-.empty{color:var(--muted);text-align:center;padding:24px 8px}
-.opts.col{flex-direction:column;align-items:flex-start;gap:6px}
-.opts label.dis{opacity:.45;cursor:default}
-.loc{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.loc b{color:var(--fg)}
-.loc.err{color:var(--signal)}
-.loc button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:99px;padding:2px 10px;cursor:pointer}
-.ride-btn{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--signal);background:var(--signal-soft);color:var(--fg);
-  border-radius:8px;padding:8px 12px;margin:6px 0 4px;min-height:40px}
-.ride{background:var(--surface);border:2px solid var(--signal);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.ride-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ride-top .ttl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--signal);font-weight:700}
-.ride-top button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 12px;cursor:pointer;min-height:32px}
-.ride-next{display:flex;flex-direction:column;gap:2px}
-.ride-next .lbl{font-size:13px;color:var(--muted)}
-.ride-next .nm{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;text-wrap:balance}
-.ride-next .sub2{font-size:14px;color:var(--muted)}
-.ride-next .sub2 b{color:var(--fg)}
-.ride-src{font-size:12px;color:var(--muted)}
-.stop.past{opacity:.45}
-.stop.nx{color:var(--fg);font-weight:700}
-.stop.nx .dot::after{background:var(--signal);border-color:var(--signal);width:14px;height:14px;left:2px;margin-top:-7px;box-shadow:0 0 0 4px var(--signal-soft)}
-.stop.nx .t{color:var(--signal)}
-.stop .here{font-size:11px;font-weight:700;color:var(--signal);margin-left:6px;text-transform:uppercase;letter-spacing:.05em}
-a.home{font-size:14px;color:var(--accent);text-decoration:none;font-weight:700;align-self:flex-start}
-footer{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
-footer p{margin:0}
-@media (max-width:560px){header{flex-direction:column;align-items:flex-start;gap:8px}}
-@media (max-width:420px){.lb.big{font-size:18px}h1{font-size:24px}.times{font-size:18px}.row{gap:4px 10px;grid-template-columns:auto 1fr auto}.row .lb{grid-column:1;grid-row:2;justify-self:start}.row .meta{grid-column:2 / -1;grid-row:2}}
-@media (prefers-reduced-motion:reduce){.chev{transition:none}}
-</style></head><body>
+<link rel="stylesheet" href="style.css">
+</head><body>
 
 <div class="wrap">
   <a class="home" href="../">← I miei tool</a>
@@ -132,7 +11,7 @@ footer p{margin:0}
     <div class="badges" aria-hidden="true"><span class="lb big" data-l="FCO">FCO</span><span class="lb big" data-l="BGY">BGY</span><span class="lb big" data-l="BLQ">BLQ</span><span class="lb big" data-l="TRN">TRN</span><span class="lb big" data-l="MXP">MXP</span></div>
     <div>
       <h1>Crotone – Aeroporto Sant'Anna</h1>
-      <p class="sub">Navetta N5.b · Roma · Bergamo · Bologna · Torino · Malpensa · Romano Autolinee</p>
+      <p class="sub">Linea N5.b · Roma · Bergamo · Bologna · Torino · Malpensa</p>
     </div>
   </header>
 
@@ -143,13 +22,17 @@ footer p{margin:0}
     <div class="chips" id="chips" role="radiogroup" aria-labelledby="linesLbl"></div>
   </div>
 
-  <div class="picker">
-    <div class="field"><label for="from">Partenza <span class="hint" id="fromHint"></span></label><select id="from"></select></div>
-    <button id="swap" type="button" aria-label="Inverti partenza e arrivo">⇅</button>
-    <div class="field"><label for="to">Arrivo</label><select id="to"></select></div>
+  <div class="cal">
+    <div class="lines"><span class="flabel" id="dayLbl">Giorno</span><div class="chips" id="dayChips" role="radiogroup" aria-labelledby="dayLbl"></div></div>
   </div>
 
-  <div class="opts col">
+  <div class="picker">
+    <div class="field"><label for="from">Partenza <span class="hint" id="fromHint"></span></label><div class="sel"><select id="from"></select><a class="mapbtn" id="fromMap" target="_blank" rel="noopener" aria-label="Apri la partenza su Google Maps" title="Apri la partenza su Google Maps">📍</a></div></div>
+    <button id="swap" type="button" aria-label="Inverti partenza e arrivo">⇅</button>
+    <div class="field"><label for="to">Arrivo</label><div class="sel"><select id="to"></select><a class="mapbtn" id="toMap" target="_blank" rel="noopener" aria-label="Apri l'arrivo su Google Maps" title="Apri l'arrivo su Google Maps">📍</a></div></div>
+  </div>
+
+  <div class="opts col" id="locBox" hidden>
     <label><input type="checkbox" id="useLoc"> Usa la mia posizione</label>
     <label id="sortLbl"><input type="checkbox" id="sortDist"> Ordina le partenze per distanza da me</label>
     <div id="loc" class="loc" hidden></div>
@@ -157,343 +40,17 @@ footer p{margin:0}
 
   <div class="opts">
     <span id="count"></span>
-    <label><input type="checkbox" id="hidePast"> Nascondi corse già passate o non di oggi</label>
+    <label><input type="checkbox" id="hidePast"> Nascondi corse già passate</label>
   </div>
-  <div id="notice" class="notice">Orari soggetti a variazione in base alla programmazione dei voli. Il vettore assicura la partenza dal Terminal Romano, corsia 12, 1 h 40 prima del volo.</div>
+  <div id="notice" class="notice" hidden></div>
   <div id="list" class="list"></div>
 
   <footer>
-    <p>Orari dai quadri ADM Romano Autolinee Regionale (linea N5.b, Crotone – Sant'Anna Aeroporto), validi dal 1 novembre 2026 e aggiornati il 10 novembre 2026. Ogni corsa è legata a un volo e a un giorno della settimana: le corse degli altri giorni sono attenuate e indicate con “Solo …”.</p>
-    <p>Terminal Romano: partenze dalla corsia 12, arrivi alla corsia 6. Le corse “Trasferimento” fanno solo i due capolinea. Tocca una corsa per vedere il percorso completo.</p>
+    <p>Orari dai quadri ADM Romano Autolinee Regionali (linea N5.b, Crotone – Sant'Anna Aeroporto), validi dal 1 novembre 2026 e aggiornati il 10 novembre 2026. Ogni corsa è legata a un volo e a un giorno della settimana: scegli il giorno per vedere le corse di quel giorno.</p>
+    <p>Terminal Romano: partenze dalla corsia 12, arrivi alla corsia 6. Le corse “Trasferimento” fanno solo i due capolinea. Tocca una corsa per vedere il percorso completo; il pulsante 📍 cerca la fermata su Google Maps.</p>
   </footer>
 </div>
 
-<script>
-const S={"ter":["Terminal Romano","Crotone",0],"fs":["Stazione FS (Crotone)","Crotone",0],"xxv":["Via XXV Aprile","Crotone",0],"maz":["Corso Mazzini","Crotone",0],"mat":["Via Matteotti (Ist. S. Pertini)","Crotone",0],"gan":["V.le Gandhi (S. Paolo)","Crotone",0],"s106r":["S.S.106 Jonica (Ist. S. Anna)","S.S. 106 · Aeroporto",0],"s106a":["S.S.106 Trav. Via Santa Lucia","S.S. 106 · Aeroporto",0],"air":["Sant'Anna Aeroporto","S.S. 106 · Aeroporto",0]};
-// [linea, id, direzione, giorni (0=dom … 6=sab), flag (T=trasferimento, V=orario da verificare), partenza (minuti), "fermata:minuti-dalla-partenza …", orario volo]
-const RAW=[
-["FCO","A0605","and","0123456","",365,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:20",450],
-["BLQ","A0625.4","and","4","",385,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",485],
-["BGY","A0645.0","and","0","",405,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",500],
-["BGY","A0650.5","and","5","",410,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",510],
-["BGY","A0655.1","and","1","",415,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",515],
-["BGY","A0710.6","and","6","",430,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",530],
-["BGY","A0900.4","and","4","",540,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",640],
-["BGY","A0905.2","and","2","",545,"ter:0 fs:2 xxv:5 maz:7 gan:20 s106a:21 air:30",645],
-["BLQ","A1035.1","and","1","V",635,"ter:0 fs:2 xxv:5 maz:7 gan:20 s106a:21 air:90",735],
-["BLQ","A1045.6","and","6","",645,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",745],
-["MXP","A1055.3","and","3","",655,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",755],
-["TRN","A1220.6","and","6","",740,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",840],
-["BGY","A1325.3","and","3","",805,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",905],
-["MXP","A1325.6","and","6","",805,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",905],
-["TRN","A1340.2","and","2","",820,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",915],
-["BGY","A1440.0","and","0","",880,"ter:0 fs:2 xxv:5 maz:7 gan:15 s106a:16 air:30",980],
-["FCO","A1820","and","0123456","T",1100,"ter:0 air:25",null],
-["FCO","R0625","rit","0123456","T",385,"air:0 ter:20",null],
-["BLQ","R0805.4","rit","4","",485,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",455],
-["BGY","R0825.0","rit","0","",505,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",475],
-["BGY","R0835.5","rit","5","",515,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",485],
-["BGY","R0840.1","rit","1","",520,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",490],
-["BGY","R0850.6","rit","6","",530,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",500],
-["BGY","R1045.4","rit","4","",645,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",615],
-["BGY","R1050.2","rit","2","",650,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",620],
-["BLQ","R1220.1","rit","1","",740,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",710],
-["BLQ","R1230.6","rit","6","",750,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",720],
-["MXP","R1240.3","rit","3","",760,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:25 ter:30",730],
-["TRN","R1405.6","rit","6","",845,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",815],
-["BGY","R1510.3","rit","3","",910,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",880],
-["MXP","R1510.6","rit","6","",910,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",880],
-["TRN","R1515.2","rit","2","",915,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",885],
-["BGY","R1625.0","rit","0","",985,"air:0 s106r:3 gan:15 mat:18 maz:25 fs:28 ter:30",955],
-["FCO","R1915","rit","0123456","",1155,"air:0 s106r:13 gan:15 mat:18 maz:25 fs:28 ter:30",1135]
-];
-const COORD={};
-const LINES=["FCO","BGY","BLQ","TRN","MXP"];
-const LN={FCO:"Roma",BGY:"Bergamo",BLQ:"Bologna",TRN:"Torino",MXP:"Malpensa"};
-const DAYN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
-// distanza in metri (haversine)
-function dist(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;
-  const h=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
-const AREAS=["Crotone","S.S. 106 · Aeroporto"];
-const TRIPS=RAW.map(([line,id,dir,days,flags,start,seq,volo])=>{
-  const stops=[],t=[];
-  for(const p of seq.split(" ")){const [k,o]=p.split(":");stops.push(k);t.push(o===undefined?null:start+ +o)}
-  return {line,id,dir,stops,t,days:days.split("").map(Number),trasf:flags.includes("T"),check:flags.includes("V"),volo};
-});
-
-const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-const lastStop=tr=>{for(let k=tr.stops.length-1;k>=0;k--) if(tr.t[k]!=null) return k;return tr.stops.length-1};
-const firstStop=tr=>tr.t.findIndex(x=>x!=null);
-const badge=(l,cls="sm")=>`<span class="lb ${cls}" data-l="${l}">${l}</span>`;
-
-function legs(o,d,lines){
-  const res=[];
-  for(const tr of TRIPS){
-    if(!lines.includes(tr.line)) continue;
-    const i=tr.stops.indexOf(o), j=tr.stops.indexOf(d,i+1);
-    if(i>=0&&j>i&&tr.t[i]!=null&&tr.t[j]!=null) res.push({dep:tr.t[i],arr:tr.t[j],line:tr.line,tr,i,j});
-  }
-  return res;
-}
-const rideKey=r=>r.line+"|"+r.tr.id+"@"+r.i+"-"+r.j;
-// riga descrittiva sotto l'orario: volo in partenza (andata) o atterraggio (ritorno)
-function voloTxt(tr){
-  if(tr.volo==null) return `${LN[tr.line]} · trasferimento`;
-  return tr.dir==="and"?`volo <b>${fmt(tr.volo)}</b> per ${LN[tr.line]}`:`atterra <b>${fmt(tr.volo)}</b> da ${LN[tr.line]}`;
-}
-
-const $=id=>document.getElementById(id);
-const fromSel=$("from"), toSel=$("to");
-let saved={};
-try{saved=JSON.parse(localStorage.getItem("crv")||"{}")}catch(e){}
-let lineSel=LINES.includes(saved.l)?saved.l:"all";
-let fromVal=S[saved.f]?saved.f:"ter", toVal=S[saved.t]?saved.t:"air";
-$("hidePast").checked=!!saved.h;
-$("useLoc").checked=saved.u!==false;      // posizione attiva per default, disattivabile
-$("sortDist").checked=!!saved.sd;
-const activeLines=()=>lineSel==="all"?LINES:[lineSel];
-const C=k=>(typeof COORD!=="undefined"&&COORD[k])||null;
-
-/* ---------- posizione ---------- */
-let pos=null, watchId=null, locErr="", autoPicked=false, userPickedFrom=false;
-const posFresh=()=>pos&&Date.now()-pos.ts<90000;
-const dFromMe=k=>{const c=C(k);return pos&&c?dist([pos.lat,pos.lon],c):null};
-function startLoc(){
-  locErr="";
-  if(!("geolocation" in navigator)){locErr="Questo browser non fornisce la posizione.";$("useLoc").checked=false;afterLoc();return}
-  if(watchId!=null) return;
-  watchId=navigator.geolocation.watchPosition(p=>{
-    pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,ts:Date.now()};locErr="";afterLoc();
-  },e=>{
-    locErr=e.code===1?"Permesso negato: la posizione non è consentita per questa pagina.":"Posizione non disponibile al momento.";
-    if(e.code===1){stopLoc();$("useLoc").checked=false;saveState()}
-    afterLoc();
-  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
-}
-function stopLoc(){if(watchId!=null) navigator.geolocation.clearWatch(watchId);watchId=null;pos=null}
-function nearestValid(){
-  let best=null;
-  for(const o of fromSel.options){if(!o.value) continue;const d=dFromMe(o.value);if(d!=null&&(!best||d<best.d)) best={k:o.value,d}}
-  return best;
-}
-let lastOrder="";
-function afterLoc(){
-  const on=$("useLoc").checked;
-  $("sortDist").disabled=!on; $("sortLbl").classList.toggle("dis",!on);
-  // prima opzione: alla prima posizione valida imposta la partenza sulla fermata utile più vicina
-  if(on&&pos&&!autoPicked&&!userPickedFrom){
-    const n=nearestValid(); autoPicked=true;
-    if(n&&n.k!==fromVal){fromVal=n.k;refreshSelects();render()}
-  }
-  if(on&&pos&&$("sortDist").checked&&document.activeElement!==fromSel){
-    const ord=[...fromSel.options].map(o=>o.value).join();
-    refreshSelects(); if([...fromSel.options].map(o=>o.value).join()!==ord) lastOrder=ord;
-  }
-  renderLoc(); renderRide();
-}
-function renderLoc(){
-  const box=$("loc"), on=$("useLoc").checked;
-  box.classList.toggle("err",!!locErr);
-  if(locErr){box.hidden=false;box.textContent=locErr;return}
-  if(!on){box.hidden=true;return}
-  box.hidden=false;
-  if(!pos){box.textContent="Ricerca della posizione…";return}
-  const n=nearestValid();
-  if(!n){box.textContent="Nessuna fermata utile con coordinate note vicino a te.";return}
-  box.innerHTML=`<span>Fermata utile più vicina: <b>${S[n.k][0]}</b> · ${fmtD(n.d)}${pos.acc>100?` (precisione ±${fmtD(pos.acc)})`:""}</span>`+
-    (n.k!==fromVal?`<button type="button" id="useNear">Parti da qui</button>`:"");
-  const b=$("useNear"); if(b) b.onclick=()=>{fromVal=n.k;userPickedFrom=true;refreshSelects();render();renderLoc()};
-}
-
-function servedBy(lines){const s=new Set();for(const tr of TRIPS) if(lines.includes(tr.line)) tr.stops.forEach((k,i)=>{if(tr.t[i]!=null)s.add(k)});return s}
-
-function fillSelect(sel,allowed,value,placeholder,byDist){
-  sel.innerHTML="";
-  if(placeholder){const o=new Option(placeholder,"");o.disabled=true;sel.appendChild(o)}
-  if(byDist){
-    const g=document.createElement("optgroup");g.label="Per distanza da te";
-    allowed.map(k=>[k,dFromMe(k)]).sort((a,b)=>(a[1]??1e9)-(b[1]??1e9)||S[a[0]][0].localeCompare(S[b[0]][0],"it"))
-      .forEach(([k,d])=>g.appendChild(new Option(S[k][0]+(d!=null?" — "+fmtD(d):""),k)));
-    sel.appendChild(g);
-  }else{
-    const groups={};
-    for(const k of allowed){const [n,a]=S[k];(groups[a]=groups[a]||[]).push([k,n])}
-    for(const a of AREAS){
-      if(!groups[a]) continue;
-      const g=document.createElement("optgroup");g.label=a;
-      // le fermate restano nell'ordine del percorso (come in S)
-      groups[a].forEach(([k,n])=>g.appendChild(new Option(n,k)));
-      sel.appendChild(g);
-    }
-  }
-  sel.value=allowed.includes(value)?value:"";
-}
-
-function renderChips(){
-  const box=$("chips");box.innerHTML="";
-  const opts=[["all","Tutte"],...LINES.map(l=>[l,l])];
-  for(const [v,label] of opts){
-    const b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("role","radio");
-    b.setAttribute("aria-checked",String(v===lineSel));
-    b.innerHTML=v==="all"?`${label}`:`${badge(v)}<span class="n" data-n="${v}"></span>`;
-    if(v!=="all") b.setAttribute("aria-label",LN[v]+" ("+v+")");
-    b.dataset.v=v;
-    b.addEventListener("click",()=>{lineSel=v;renderChips();refresh()});
-    box.appendChild(b);
-  }
-}
-
-function refreshSelects(){
-  const lines=activeLines();
-  const served=[...servedBy(lines)];
-  if(!served.includes(toVal)) toVal=served.includes("air")?"air":served[0];
-  fillSelect(toSel,served,toVal);
-  // partenze valide: solo le fermate da cui almeno una corsa porta all'arrivo scelto
-  const valid=served.filter(k=>k!==toVal&&legs(k,toVal,lines).length);
-  const byDist=$("useLoc").checked&&$("sortDist").checked&&!!pos;
-  fillSelect(fromSel,valid,fromVal,valid.length?"Scegli la partenza":"Nessuna partenza utile",byDist);
-  $("fromHint").textContent=`· ${valid.length} con corse per l'arrivo scelto`;
-  if(!valid.includes(fromVal)) fromVal="";
-}
-
-function nowInfo(){const d=new Date();return{min:d.getHours()*60+d.getMinutes(),dow:d.getDay(),sec:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()}}
-
-function stopRow(tr,k,i,j,cls){
-  const id=tr.stops[k], t=tr.t[k], st=S[id];
-  const inR=k>=i&&k<=j, end=k===i||k===j;
-  const c=["stop",inR?"in":"",end?"end":"",t==null?"skip":"",cls||""].join(" ");
-  return `<div class="${c}"><span class="t">${t==null?"—":fmt(t)}</span><span class="dot"></span><span><span class="nm">${st[0]}</span>${st[2]?'<span class="req">a richiesta</span>':""}${t==null?'<span class="req">senza sosta</span>':""}</span></div>`;
-}
-function routeHTML(r){
-  const tr=r.tr, a=firstStop(tr), b=lastStop(tr), n=tr.stops.length;
-  let h=`<div class="seg" data-l="${tr.line}"><div class="rhead">${badge(tr.line)}<span><b>${LN[tr.line]}</b> · ${voloTxt(tr)} · ${S[tr.stops[a]][0]} → ${S[tr.stops[b]][0]}</span></div>`;
-  for(let k=0;k<n;k++) h+=stopRow(tr,k,r.i,r.j,(k===0?"first ":"")+(k===n-1?"last":""));
-  return h+`</div>`;
-}
-
-/* ---------- corsa in corso: prossima fermata ---------- */
-let ride=null; // {r, seq:[{k,t,line,id}], cur, at}
-function startRide(r){
-  const seq=[];
-  for(let k=r.i;k<=r.j;k++){if(r.tr.t[k]==null) continue;seq.push({k:r.tr.stops[k],t:r.tr.t[k],line:r.line,id:r.tr.id})}
-  ride={r,seq,cur:0,at:-1,src:"orario"};
-  try{localStorage.setItem("crvride",JSON.stringify({key:rideKey(r),day:new Date().toDateString(),o:fromVal,d:toVal,line:r.line}))}catch(e){}
-  renderRide(); window.scrollTo({top:0,behavior:"smooth"});
-}
-function endRide(){ride=null;try{localStorage.removeItem("crvride")}catch(e){}renderRide()}
-function updateRide(){
-  if(!ride) return;
-  const seq=ride.seq, n=seq.length, {sec}=nowInfo(), nowM=sec/60;
-  const gps=$("useLoc").checked&&posFresh()&&pos.acc<=150&&seq.every(s=>C(s.k));
-  if(gps){
-    // fermate candidate: da quella appena passata in avanti, senza saltare troppo
-    const me=[pos.lat,pos.lon], lo=Math.max(0,ride.cur-1), hi=Math.min(n-1,ride.cur+6);
-    let bi=lo,bd=Infinity;
-    for(let x=lo;x<=hi;x++){const d=dist(me,C(seq[x].k));if(d<bd){bd=d;bi=x}}
-    let next,at=-1;
-    if(bd<=60){at=bi;next=bi+1}
-    else if(bi<n-1&&dist(me,C(seq[bi+1].k))<dist(C(seq[bi].k),C(seq[bi+1].k))) next=bi+1; // già oltre bi, verso bi+1
-    else next=bi;
-    ride.cur=Math.max(ride.cur,Math.min(next,n)); ride.at=at; ride.src="gps"; ride.dist=bd;
-  }else{
-    let next=seq.findIndex(s=>s.t>nowM); if(next<0) next=n;
-    const atI=seq.findIndex(s=>Math.abs(s.t-nowM)<0.75);
-    ride.cur=next; ride.at=atI; ride.src="orario";
-  }
-}
-function renderRide(){
-  const box=$("ride");
-  if(!ride){box.hidden=true;box.innerHTML="";return}
-  updateRide();
-  const {seq,cur,r}=ride, n=seq.length, {sec}=nowInfo(), nowM=sec/60;
-  const dest=seq[n-1], next=seq[cur];
-  let head;
-  if(cur>=n) head=`<div class="ride-next"><span class="lbl">Arrivato</span><span class="nm">${S[dest.k][0]}</span><span class="sub2">Corsa conclusa.</span></div>`;
-  else{
-    const left=n-1-cur, eta=Math.round(next.t-nowM);
-    const before=nowM<seq[0].t;
-    head=`<div class="ride-next"><span class="lbl">${ride.at>=0&&ride.at<n?`Fermo a ${S[seq[ride.at].k][0]} · `:""}${before&&cur===0?"Partenza da":"Prossima fermata"}</span>
-      <span class="nm">${S[next.k][0]}</span>
-      <span class="sub2">Prevista alle <b>${fmt(next.t)}</b>${eta>0?` · tra ${eta} min`:eta<0?` · in ritardo di ${-eta} min sull'orario`:""}${S[next.k][2]?" · a richiesta: prenota la fermata":""}</span>
-      <span class="sub2">${cur===n-1?"<b>Scendi alla prossima</b>":`Scendi a <b>${S[dest.k][0]}</b> tra ${left} fermate`} · arrivo ${fmt(dest.t)}</span></div>`;
-  }
-  const src=ride.src==="gps"?`In base alla tua posizione (±${fmtD(pos.acc)}).`:
-    ($("useLoc").checked?"In base all'orario: posizione non ancora disponibile o coordinate mancanti.":"In base all'orario (posizione disattivata).");
-  let tl="";
-  seq.forEach((s,x)=>{
-    const st=S[s.k], cls=["stop","in",x===0||x===n-1?"end":"",x<cur?"past":"",x===cur?"nx":"",x===0?"first":"",x===n-1?"last":""].join(" ");
-    tl+=`<div class="${cls}"><span class="t">${fmt(s.t)}</span><span class="dot"></span><span><span class="nm">${st[0]}</span>${st[2]?'<span class="req">a richiesta</span>':""}${x===cur?'<span class="here">prossima</span>':""}</span></div>`;
-  });
-  box.innerHTML=`<div class="ride-top"><span class="ttl">In viaggio · ${badge(r.line)} ${voloTxt(r.tr)}</span><button type="button" id="endRide">Termina</button></div>
-    ${head}<div class="ride-src">${src}</div>
-    <details><summary>Percorso con fermate passate</summary><div class="seg" data-l="${r.line}" style="padding-top:8px">${tl}</div></details>`;
-  box.hidden=false;
-  $("endRide").onclick=endRide;
-}
-setInterval(()=>{if(ride) renderRide()},20000);
-
-function saveState(){try{localStorage.setItem("crv",JSON.stringify({f:fromVal,t:toVal,h:$("hidePast").checked,l:lineSel,u:$("useLoc").checked,sd:$("sortDist").checked}))}catch(e){}}
-
-function render(){
-  const lines=activeLines(), o=fromVal, d=toVal, hide=$("hidePast").checked;
-  saveState();
-  const list=$("list");list.innerHTML="";
-  const {min,dow}=nowInfo();
-  document.querySelectorAll("[data-n]").forEach(el=>{const l=el.dataset.n;el.textContent=o&&d?String(legs(o,d,[l]).length):""});
-  if(!o){$("count").textContent="";list.innerHTML=`<p class="empty">Scegli una fermata di partenza: l'elenco mostra solo quelle con corse per ${S[d][0]}.</p>`;return}
-  let res=legs(o,d,lines).sort((a,b)=>a.dep-b.dep||a.line.localeCompare(b.line));
-  const runs=r=>r.tr.days.includes(dow);
-  const nextIdx=res.findIndex(r=>r.dep>=min&&runs(r));
-  const shown=res.map((r,idx)=>({r,idx})).filter(x=>!(hide&&(x.r.dep<min||!runs(x.r))));
-  $("count").textContent=res.length?`${res.length} corse · ${res.filter(runs).length} oggi`:"";
-  if(!shown.length){list.innerHTML=`<p class="empty">${res.length?"Nessuna altra corsa oggi tra queste fermate.":"Nessuna corsa collega queste due fermate con le destinazioni scelte."}</p>`;return}
-  for(const {r,idx} of shown){
-    const div=document.createElement("div");
-    const off=!runs(r), past=!off&&r.dep<min, isNext=idx===nextIdx;
-    div.className="trip"+(past?" past":"")+(off?" off":"")+(isNext?" next":"");
-    div.dataset.l=r.line;
-    const dur=r.arr-r.dep, tr=r.tr;
-    const tags=[];
-    if(isNext) tags.push('<span class="tag sig">Prossima</span>');
-    if(ride&&rideKey(ride.r)===rideKey(r)) tags.push('<span class="tag sig">In viaggio</span>');
-    if(tr.days.length===1) tags.push(`<span class="tag warn">Solo ${DAYN[tr.days[0]]}</span>`);
-    if(tr.trasf) tags.push('<span class="tag">Trasferimento</span>');
-    if(tr.check) tags.push('<span class="tag warn">Arrivo da verificare</span>');
-    div.innerHTML=`<button class="row" type="button" aria-expanded="false">
-      <span class="times"><span>${fmt(r.dep)}</span><span aria-hidden="true">→</span><span class="arr">${fmt(r.arr)}</span></span>
-      ${badge(r.line)}
-      <span class="meta"><b>${dur} min</b> · ${voloTxt(tr)}</span>
-      <span class="chev" aria-hidden="true">›</span>
-      ${tags.length?`<span class="tags">${tags.join("")}</span>`:""}
-    </button><div class="route" hidden><button type="button" class="ride-btn">Sono su questa corsa · segna la prossima fermata</button>${routeHTML(r)}</div>`;
-    const btn=div.querySelector(".row"),rt=div.querySelector(".route");
-    btn.setAttribute("aria-label",`${LN[r.line]}, parte ${fmt(r.dep)} arriva ${fmt(r.arr)}, ${dur} minuti`);
-    btn.addEventListener("click",()=>{const open=rt.hidden;rt.hidden=!open;div.classList.toggle("open",open);btn.setAttribute("aria-expanded",open)});
-    div.querySelector(".ride-btn").addEventListener("click",()=>{startRide(r);render()});
-    list.appendChild(div);
-  }
-  const nx=list.querySelector(".trip.next");
-  if(nx&&!hide&&!ride) nx.scrollIntoView({block:"nearest"});
-}
-function refresh(){refreshSelects();render()}
-fromSel.addEventListener("change",()=>{fromVal=fromSel.value;userPickedFrom=true;render();renderLoc()});
-toSel.addEventListener("change",()=>{toVal=toSel.value;refresh();renderLoc()});
-$("hidePast").addEventListener("change",render);
-$("useLoc").addEventListener("change",()=>{
-  if($("useLoc").checked){autoPicked=false;userPickedFrom=false;startLoc()} else {stopLoc();locErr=""}
-  refreshSelects();render();afterLoc();
-});
-$("sortDist").addEventListener("change",()=>{refreshSelects();render()});
-$("swap").addEventListener("click",()=>{
-  if(!fromVal) return;
-  const a=fromVal;fromVal=toVal;toVal=a;userPickedFrom=true;refresh();renderLoc();
-});
-renderChips();refresh();
-// ripristina la corsa in corso (stesso giorno)
-try{const rs=JSON.parse(localStorage.getItem("crvride")||"null");
-  if(rs&&rs.day===new Date().toDateString()){const r=legs(rs.o,rs.d,[rs.line]).find(x=>rideKey(x)===rs.key);if(r){ride=null;startRide(r);render()}}}catch(e){}
-if($("useLoc").checked) startLoc();
-afterLoc();
-</script>
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
 </body></html>
