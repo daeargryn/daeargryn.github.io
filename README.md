@@ -3,9 +3,11 @@
 Sito personale pubblicato con GitHub Pages.
 
 ```
-index.html        home con l'elenco dei tool
-bus/index.html    orari linee 136 · 138 · 157 (Cosenza – Rende – Unical)
-.nojekyll         pubblica i file così come sono, senza elaborazione Jekyll
+index.html            home con l'elenco dei tool
+bus/index.html        orari linee 136 · 138 · 157 (Cosenza – Rende – Unical)
+aeroporto/            navetta Crotone – Aeroporto Sant'Anna (linea N5.b, Romano Autolinee)
+                      index.html, style.css, core.js, app.js, data.json (come bus/)
+.nojekyll             pubblica i file così come sono, senza elaborazione Jekyll
 ```
 
 ## Aggiungere un tool
@@ -18,3 +20,5 @@ bus/index.html    orari linee 136 · 138 · 157 (Cosenza – Rende – Unical)
 
 - La pagina Bus usa la posizione solo dal sito in https (non funziona aprendo il file dal telefono).
 - Gli orari vengono dai quadri feriali della Regione Calabria: vanno aggiornati quando cambia il periodo.
+- La pagina Aeroporto usa gli orari ADM Romano Autolinee validi dal 1 novembre 2026 (aggiornati il 10 novembre 2026): ogni corsa è legata a un volo e a un giorno della settimana, e gli orari cambiano con la programmazione dei voli. Gli orari stanno in `aeroporto/data.json`.
+- In `aeroporto/data.json` `coords` è vuoto: finché non ci sono le coordinate delle fermate il blocco "Usa la mia posizione" resta nascosto e il pulsante 📍 cerca la fermata per nome su Google Maps. Appena si inseriscono le coordinate (`"ter":[lat,lon]`, …) posizione, ordinamento per distanza e "prossima fermata" con GPS si attivano da soli.

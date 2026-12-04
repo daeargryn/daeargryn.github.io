@@ -1,0 +1,56 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bus Crotone – Aeroporto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<div class="wrap">
+  <a class="home" href="../">← I miei tool</a>
+  <header>
+    <div class="badges" aria-hidden="true"><span class="lb big" data-l="FCO">FCO</span><span class="lb big" data-l="BGY">BGY</span><span class="lb big" data-l="BLQ">BLQ</span><span class="lb big" data-l="TRN">TRN</span><span class="lb big" data-l="MXP">MXP</span></div>
+    <div>
+      <h1>Crotone – Aeroporto Sant'Anna</h1>
+      <p class="sub">Linea N5.b · Roma · Bergamo · Bologna · Torino · Malpensa</p>
+    </div>
+  </header>
+
+  <section id="ride" class="ride" hidden aria-live="polite"></section>
+
+  <div class="lines">
+    <span class="flabel" id="linesLbl">Destinazione del volo</span>
+    <div class="chips" id="chips" role="radiogroup" aria-labelledby="linesLbl"></div>
+  </div>
+
+  <div class="cal">
+    <div class="lines"><span class="flabel" id="dayLbl">Giorno</span><div class="chips" id="dayChips" role="radiogroup" aria-labelledby="dayLbl"></div></div>
+  </div>
+
+  <div class="picker">
+    <div class="field"><label for="from">Partenza <span class="hint" id="fromHint"></span></label><div class="sel"><select id="from"></select><a class="mapbtn" id="fromMap" target="_blank" rel="noopener" aria-label="Apri la partenza su Google Maps" title="Apri la partenza su Google Maps">📍</a></div></div>
+    <button id="swap" type="button" aria-label="Inverti partenza e arrivo">⇅</button>
+    <div class="field"><label for="to">Arrivo</label><div class="sel"><select id="to"></select><a class="mapbtn" id="toMap" target="_blank" rel="noopener" aria-label="Apri l'arrivo su Google Maps" title="Apri l'arrivo su Google Maps">📍</a></div></div>
+  </div>
+
+  <div class="opts col" id="locBox" hidden>
+    <label><input type="checkbox" id="useLoc"> Usa la mia posizione</label>
+    <label id="sortLbl"><input type="checkbox" id="sortDist"> Ordina le partenze per distanza da me</label>
+    <div id="loc" class="loc" hidden></div>
+  </div>
+
+  <div class="opts">
+    <span id="count"></span>
+    <label><input type="checkbox" id="hidePast"> Nascondi corse già passate</label>
+  </div>
+  <div id="notice" class="notice" hidden></div>
+  <div id="list" class="list"></div>
+
+  <footer>
+    <p>Orari dai quadri ADM Romano Autolinee Regionali (linea N5.b, Crotone – Sant'Anna Aeroporto), validi dal 1 novembre 2026 e aggiornati il 10 novembre 2026. Ogni corsa è legata a un volo e a un giorno della settimana: scegli il giorno per vedere le corse di quel giorno.</p>
+    <p>Terminal Romano: partenze dalla corsia 12, arrivi alla corsia 6. Le corse “Trasferimento” fanno solo i due capolinea. Tocca una corsa per vedere il percorso completo; il pulsante 📍 cerca la fermata su Google Maps.</p>
+  </footer>
+</div>
+
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
