@@ -1,0 +1,81 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Viewer 3D – STL e 3MF</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<div class="wrap">
+  <a class="home" href="../">← I miei tool</a>
+  <header>
+    <span class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+    </span>
+    <div>
+      <h1>Viewer 3D</h1>
+      <p class="sub">File STL e 3MF · colori per parte · rotazione libera</p>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Anteprima 3D">
+    <canvas id="gl" tabindex="0" role="img" aria-label="Anteprima 3D del modello: trascina per ruotare"></canvas>
+    <div class="empty" id="empty">
+      <b>Trascina qui un file</b>
+      <span>.stl o .3mf, anche più file insieme</span>
+      <div class="row-btns">
+        <button type="button" class="btn primary" id="pick">Scegli file…</button>
+        <button type="button" class="btn" id="sample">Prova con un esempio</button>
+      </div>
+    </div>
+    <button type="button" class="overlay-btn" id="resetView" title="Reimposta la vista" aria-label="Reimposta la vista" hidden>⟲</button>
+  </section>
+  <p class="hint" id="hint">Trascina per ruotare · due dita o Maiusc + trascina per spostare · rotellina o pizzico per lo zoom</p>
+
+  <div class="chips" id="views" role="group" aria-label="Viste"></div>
+
+  <div class="row-btns">
+    <button type="button" class="btn primary" id="open">Apri file…</button>
+    <button type="button" class="btn" id="add">Aggiungi file…</button>
+    <button type="button" class="btn" id="shot">Salva immagine</button>
+    <input type="file" id="file" accept=".stl,.3mf" multiple hidden>
+  </div>
+  <div id="info" class="info" aria-live="polite"></div>
+  <div id="msg" class="notice" role="status" hidden></div>
+
+  <section class="card" id="partsCard" hidden>
+    <h2>Parti e colori</h2>
+    <p class="note">Ogni parte (oggetto del 3MF, colore del file o file caricato) ha il suo colore. Un STL singolo ha una sola parte.</p>
+    <div class="bulk">
+      <label class="clr"><input type="color" id="allColor" value="#7aa7d9" aria-label="Colore per tutte le parti"> <span>Stesso colore</span></label>
+      <button type="button" class="btn" id="applyAll">Applica a tutte</button>
+      <button type="button" class="btn" id="rainbow">Colori diversi</button>
+      <button type="button" class="btn" id="fileColors" hidden>Colori del file</button>
+      <button type="button" class="btn" id="showAll">Mostra tutte</button>
+    </div>
+    <ul class="parts" id="parts"></ul>
+  </section>
+
+  <section class="card" id="rotCard" hidden>
+    <h2>Orientamento del modello</h2>
+    <p class="note">Gli angoli ruotano il modello rispetto al piano di stampa (asse Z verso l'alto). Trascinare nell'anteprima, invece, cambia solo il punto di vista.</p>
+    <div class="rot" id="rot"></div>
+    <div class="bulk"><button type="button" class="btn" id="rotReset">Azzera orientamento</button></div>
+  </section>
+
+  <section class="card" id="viewCard" hidden>
+    <h2>Aspetto</h2>
+    <div class="opts col">
+      <label><input type="checkbox" id="optGrid" checked> Piano con griglia</label>
+      <label><input type="checkbox" id="optWire"> Mostra la struttura (wireframe)</label>
+      <label><input type="checkbox" id="optSpin"> Rotazione automatica</label>
+      <label><input type="checkbox" id="optBack" checked> Mostra anche l'interno delle facce</label>
+    </div>
+  </section>
+
+  <footer>
+    <p>I file restano sul tuo dispositivo: vengono letti dal browser e non vengono caricati su nessun server.</p>
+    <p>STL: binario e ASCII (anche con più "solid"). 3MF: oggetti, istanze, unità e colori standard (materiali di base e gruppi di colore). Le colorazioni per singola faccia dei programmi di slicing (Bambu, Orca, Prusa) non sono lette: il modello si vede con un colore per oggetto.</p>
+  </footer>
+</div>
+
+<script type="module" src="viewer.js"></script>
+</body></html>
