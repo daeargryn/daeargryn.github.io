@@ -19,7 +19,7 @@ const fill=new T.DirectionalLight(0xffffff,0.9);fill.position.set(-1,-0.4,0.5);c
 const pan=new T.Group(), orient=new T.Group(), zup=new T.Group(), rotM=new T.Group();
 zup.rotation.x=-Math.PI/2;
 scene.add(pan);pan.add(orient);orient.add(zup);zup.add(rotM);
-let grid=null;
+let grid=null, plateObj=null;
 
 /* ---------- stato ---------- */
 let parts=[];            // {name,positions,tris,geom,mesh,mat,color,fileColor,visible}
@@ -28,6 +28,22 @@ let radius=1, dist=5, zoom=1;
 const angles={x:0,y:0,z:0};
 let panX=0,panY=0;
 const opts={grid:true,wire:false,spin:false,back:true};
+// piatto di stampa: misure in mm (X = larghezza, Y = profondità, Z = altezza massima, solo per il controllo)
+const PRESETS={
+  x2d:{label:"Bambu Lab X2D · 256 × 256 × 260",w:256,d:256,h:260},
+  x2d2:{label:"Bambu Lab X2D, due ugelli · 235,5 × 256 × 256",w:235.5,d:256,h:256}
+};
+const plate={on:true,preset:"x2d",...PRESETS.x2d};
+try{
+  const sv=JSON.parse(localStorage.getItem("v3dplate")||"null");
+  if(sv&&typeof sv==="object"){
+    plate.on=sv.on!==false;
+    if(sv.preset==="custom"&&[sv.w,sv.d,sv.h].every(v=>v>0&&v<=5000)){plate.preset="custom";plate.w=sv.w;plate.d=sv.d;plate.h=sv.h}
+    else if(PRESETS[sv.preset]) Object.assign(plate,{preset:sv.preset},PRESETS[sv.preset]);
+  }
+}catch(e){}
+function savePlate(){try{localStorage.setItem("v3dplate",JSON.stringify(plate))}catch(e){}}
+let lastDims=[0,0,0];
 
 /* ---------- rendering su richiesta ---------- */
 let queued=false,lastT=0;
@@ -44,7 +60,7 @@ function frame(t){
 }
 function applyCamera(){
   camera.position.set(0,0,dist/zoom);
-  camera.near=Math.max(dist/zoom*0.01,radius*0.001);camera.far=dist/zoom*20+radius*20;
+  camera.near=Math.max(dist/zoom*0.01,radius*0.001);camera.far=dist/zoom*20+fitRadius()*20;
   camera.updateProjectionMatrix();
   const h=2*(dist/zoom)*Math.tan(camera.fov*Math.PI/360);
   pan.position.set(panX*h,panY*h,0);
@@ -60,9 +76,10 @@ function resize(){
   request();
 }
 new ResizeObserver(resize).observe(stage);
+function fitRadius(){return plate.on&&parts.length?Math.max(radius,Math.hypot(plate.w,plate.d)/2*0.9):radius}
 function fitDistance(){
   const vfov=camera.fov*Math.PI/180, hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);
-  dist=radius/Math.sin(Math.min(vfov,hfov)/2)*1.08;
+  dist=fitRadius()/Math.sin(Math.min(vfov,hfov)/2)*1.08;
 }
 
 /* ---------- viste ---------- */
@@ -188,10 +205,15 @@ function recompute(){
   }
   radius=Math.max(Math.sqrt(r2),1e-6);
   const dims=shown?[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]:[0,0,0];
+  // il modello resta centrato sul piatto (come "disponi" negli slicer) e appoggiato sul fondo
+  const c=shown?[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2]:[0,0,0];
+  rotM.position.set(-c[0],-c[1],-c[2]);
+  lastDims=dims;
   fitDistance();
-  buildGrid(shown?mn[2]:0);
+  buildGrid(-dims[2]/2);
+  const fit=buildPlate(-dims[2]/2,dims);
   const f=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);
-  $("info").innerHTML=parts.length?`Ingombro <b>${f(dims[0])} × ${f(dims[1])} × ${f(dims[2])}</b> mm (X × Y × Z) · <b>${tris.toLocaleString("it-IT")}</b> triangoli · <b>${parts.length}</b> ${parts.length===1?"parte":"parti"}`:"";
+  $("info").innerHTML=parts.length?`Ingombro <b>${f(dims[0])} × ${f(dims[1])} × ${f(dims[2])}</b> mm (X × Y × Z) · <b>${tris.toLocaleString("it-IT")}</b> triangoli · <b>${parts.length}</b> ${parts.length===1?"parte":"parti"}${fit&&shown?` · <span class="${fit.ok?"ok":"bad"}">${fit.text}</span>`:""}`:"";
 }
 function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const k of [1,2,5,10]) if(k*p>=v) return k*p;return 10*p}
 function buildGrid(minZ){
@@ -202,8 +224,52 @@ function buildGrid(minZ){
   const line=css.getPropertyValue("--line").trim()||"#888";
   grid=new T.GridHelper(n*step,n,new T.Color(line),new T.Color(line));
   grid.material.transparent=true;grid.material.opacity=0.9;
-  grid.position.y=minZ-radius*0.002;grid.visible=opts.grid;
+  grid.position.y=minZ-radius*0.002;grid.visible=opts.grid&&!plate.on;
   orient.add(grid);
+}
+const fmt=v=>String(Math.round(v*10)/10).replace(".",",");
+function buildPlate(zBase,dims){
+  if(plateObj){
+    zup.remove(plateObj);
+    plateObj.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+    plateObj=null;
+  }
+  const st=$("plateStatus");
+  if(!parts.length||!plate.on){st.textContent=plate.on?"":"Piatto nascosto.";return null}
+  // controllo ingombro (tolleranza 0,05 mm per gli arrotondamenti)
+  const over=[["X",dims[0]-plate.w],["Y",dims[1]-plate.d],["Z",dims[2]-plate.h]].filter(o=>o[1]>0.05);
+  const ok=!over.length;
+  const text=ok?"Entra nel piatto":"Supera il piatto: "+over.map(o=>`${o[0]} +${fmt(o[1])} mm`).join(", ");
+  st.textContent=text;st.dataset.ok=ok?"1":"0";
+  const css=getComputedStyle(document.documentElement);
+  const cLine=new T.Color(css.getPropertyValue("--line").trim()||"#888");
+  const cFg=new T.Color(css.getPropertyValue("--muted").trim()||"#666");
+  const g=new T.Group();
+  const w=plate.w,d=plate.d;
+  const fill=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color:cLine,transparent:true,opacity:0.28,side:T.DoubleSide,depthWrite:false}));
+  g.add(fill);
+  // reticolo da 10 mm (più marcato ogni 50) a partire dal centro del piatto
+  const minor=[],major=[];
+  for(const [len,span,isX] of [[d,w,true],[w,d,false]]){
+    const n=Math.floor(span/2/10);
+    for(let k=-n;k<=n;k++){
+      const o=k*10,arr=k%5===0?major:minor;
+      if(isX) arr.push(o,-len/2,0,o,len/2,0); else arr.push(-len/2,o,0,len/2,o,0);
+    }
+  }
+  const mk=(arr,color,opacity)=>{
+    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(new Float32Array(arr),3));
+    return new T.LineSegments(geo,new T.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
+  };
+  g.add(mk(minor,cLine,0.55));g.add(mk(major,cFg,0.45));
+  const hw=w/2,hd=d/2;
+  g.add(mk([-hw,-hd,0,hw,-hd,0, hw,-hd,0,hw,hd,0, hw,hd,0,-hw,hd,0, -hw,hd,0,-hw,-hd,0],ok?cFg:new T.Color("#d9534f"),1));
+  // il bordo anteriore (verso Y−) è più marcato, per riconoscere il fronte della stampante
+  g.add(mk([-hw,-hd,0,hw,-hd,0, -hw,-hd-0.01*d,0,hw,-hd-0.01*d,0],ok?cFg:new T.Color("#d9534f"),1));
+  g.position.z=zBase-Math.max(0.05,radius*0.0005);
+  g.renderOrder=-1;
+  plateObj=g;zup.add(g);
+  return {ok,text};
 }
 function afterChange(refit){
   recompute();
@@ -211,7 +277,7 @@ function afterChange(refit){
   $("empty").hidden=has;$("hint").hidden=!has;
   $("resetView").hidden=!has;
   for(const b of viewsBox.children) b.disabled=!has;
-  for(const id of ["partsCard","rotCard","viewCard"]) $(id).hidden=!has;
+  for(const id of ["partsCard","rotCard","plateCard","viewCard"]) $(id).hidden=!has;
   $("shot").disabled=!has;
   renderParts();
   if(refit) resetView();
@@ -265,17 +331,38 @@ for(const ax of ["x","y","z"]){
 }
 $("rotReset").addEventListener("click",()=>{for(const ax of ["x","y","z"]) axisInputs[ax](0)});
 
+/* ---------- piatto ---------- */
+const plateOn=$("plateOn"),platePreset=$("platePreset"),dimIn={w:$("plateW"),d:$("plateD"),h:$("plateH")};
+for(const [k,pr] of Object.entries(PRESETS)){const o=document.createElement("option");o.value=k;o.textContent=pr.label;platePreset.appendChild(o)}
+{const o=document.createElement("option");o.value="custom";o.textContent="Misure personalizzate";platePreset.appendChild(o)}
+function syncPlateUi(){
+  plateOn.checked=plate.on;platePreset.value=plate.preset;
+  for(const k of ["w","d","h"]) dimIn[k].value=String(plate[k]).replace(",",".");
+  for(const el of [platePreset,...Object.values(dimIn)]) el.disabled=!plate.on;
+  $("optGrid").disabled=plate.on;
+  $("optGrid").parentElement.title=plate.on?"Con il piatto attivo la griglia è quella del piatto":"";
+  if(grid) grid.visible=opts.grid&&!plate.on;
+}
+function plateChanged(refit){syncPlateUi();savePlate();recompute();if(refit) fitDistance();request()}
+plateOn.addEventListener("change",()=>{plate.on=plateOn.checked;plateChanged(true)});
+platePreset.addEventListener("change",()=>{
+  const v=platePreset.value;plate.preset=v;
+  if(PRESETS[v]) Object.assign(plate,PRESETS[v]);
+  plateChanged(true);
+});
+for(const k of ["w","d","h"]) dimIn[k].addEventListener("change",()=>{
+  const v=Number(String(dimIn[k].value).replace(",","."));
+  if(v>0&&v<=5000){plate[k]=Math.round(v*10)/10;plate.preset="custom"}
+  plateChanged(true);
+});
+syncPlateUi();
+
 /* ---------- aspetto ---------- */
-$("optGrid").addEventListener("change",e=>{opts.grid=e.target.checked;if(grid)grid.visible=opts.grid;request()});
+$("optGrid").addEventListener("change",e=>{opts.grid=e.target.checked;if(grid)grid.visible=opts.grid&&!plate.on;request()});
 $("optWire").addEventListener("change",e=>{opts.wire=e.target.checked;for(const p of parts)p.mat.wireframe=opts.wire;request()});
 $("optSpin").addEventListener("change",e=>{opts.spin=e.target.checked;request()});
 $("optBack").addEventListener("change",e=>{opts.back=e.target.checked;for(const p of parts){p.mat.side=opts.back?T.DoubleSide:T.FrontSide;p.mat.needsUpdate=true}request()});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{buildGrid(currentMinZ());request()});
-function currentMinZ(){
-  const m=new T.Matrix4().makeRotationFromEuler(rotM.rotation).elements;let mn=Infinity;
-  for(const p of parts){if(!p.visible) continue;const a=p.positions;for(let i=0;i<a.length;i+=3){const Z=m[2]*a[i]+m[6]*a[i+1]+m[10]*a[i+2];if(Z<mn)mn=Z}}
-  return isFinite(mn)?mn:0;
-}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{recompute();request()});
 
 /* ---------- caricamento file ---------- */
 async function readFile(file){

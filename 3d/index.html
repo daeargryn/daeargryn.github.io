@@ -61,6 +61,21 @@
     <div class="bulk"><button type="button" class="btn" id="rotReset">Azzera orientamento</button></div>
   </section>
 
+  <section class="card" id="plateCard" hidden>
+    <h2>Piatto di stampa</h2>
+    <p class="sub">Un piano sul piano XY con le misure della stampante, per vedere come starebbe il modello: resta centrato e appoggiato sul piatto.</p>
+    <div class="opts col">
+      <label><input type="checkbox" id="plateOn" checked> Mostra il piatto</label>
+    </div>
+    <label class="field">Stampante<select id="platePreset"></select></label>
+    <div class="dims">
+      <label class="field">X (larg.)<input type="number" id="plateW" min="1" max="5000" step="0.5" inputmode="decimal"><i>mm</i></label>
+      <label class="field">Y (prof.)<input type="number" id="plateD" min="1" max="5000" step="0.5" inputmode="decimal"><i>mm</i></label>
+      <label class="field">Z (alt.)<input type="number" id="plateH" min="1" max="5000" step="0.5" inputmode="decimal"><i>mm</i></label>
+    </div>
+    <p class="status" id="plateStatus" role="status"></p>
+  </section>
+
   <section class="card" id="viewCard" hidden>
     <h2>Aspetto</h2>
     <div class="opts col">
