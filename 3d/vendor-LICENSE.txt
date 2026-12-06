@@ -1,0 +1,9 @@
+vendor.js è un bundle minificato (esbuild) di:
+  - three r187 (https://threejs.org) – licenza MIT, Copyright 2010-2026 three.js authors
+  - fflate 0.8.3 (https://github.com/101arrowz/fflate) – licenza MIT, Copyright (c) 2023 Arjun Barrett
+Vi sono incluse solo le parti usate da questa pagina.
+Per rigenerarlo: npm i three@0.187.0 fflate@0.8.3 esbuild, poi esbuild entry.js --bundle --minify --format=esm
+dove entry.js riesporta da "three" Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, BufferGeometry, BufferAttribute,
+MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, GridHelper, Color, Vector3, Quaternion, Euler,
+Matrix4, Box3, Sphere, DoubleSide, FrontSide, SRGBColorSpace, BoxGeometry, SphereGeometry, TorusKnotGeometry, CylinderGeometry
+e da "fflate" unzipSync, strFromU8.
