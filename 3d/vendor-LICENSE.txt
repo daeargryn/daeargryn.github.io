@@ -5,5 +5,5 @@ Vi sono incluse solo le parti usate da questa pagina.
 Per rigenerarlo: npm i three@0.187.0 fflate@0.8.3 esbuild, poi esbuild entry.js --bundle --minify --format=esm
 dove entry.js riesporta da "three" Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, BufferGeometry, BufferAttribute,
 MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, GridHelper, Color, Vector3, Quaternion, Euler,
-Matrix4, Box3, Sphere, DoubleSide, FrontSide, SRGBColorSpace, BoxGeometry, SphereGeometry, TorusKnotGeometry, CylinderGeometry
+Matrix4, Box3, Sphere, DoubleSide, FrontSide, SRGBColorSpace, BoxGeometry, SphereGeometry, TorusKnotGeometry, CylinderGeometry, PlaneGeometry, LineSegments, LineBasicMaterial
 e da "fflate" unzipSync, strFromU8.
