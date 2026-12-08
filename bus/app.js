@@ -16,10 +16,13 @@ const poles=k=>DEP[k]||(C(k)?[C(k)]:[]);
 
 /* ---------- posizione ---------- */
 let pos=null, watchId=null, locErr="", autoPicked=false, userPickedFrom=false;
+// punto scelto sulla mappa / da indirizzo (mappa.js): {lat,lon,label,role:"from"|"to"}. Se è per la partenza, sostituisce la posizione GPS nei calcoli di distanza
+let custom=null;
 const posFresh=()=>pos&&Date.now()-pos.ts<90000;
-const nearPole=k=>{const ps=poles(k);if(!pos) return ps[0]||null;
-  let best=null,bd=Infinity;for(const c of ps){const d=dist([pos.lat,pos.lon],c);if(d<bd){bd=d;best=c}}return best};
-const dFromMe=k=>{const c=pos&&nearPole(k);return c?dist([pos.lat,pos.lon],c):null};
+const ref=()=>custom&&custom.role==="from"?{lat:custom.lat,lon:custom.lon,acc:0}:pos;
+const nearPole=k=>{const ps=poles(k),r=ref();if(!r) return ps[0]||null;
+  let best=null,bd=Infinity;for(const c of ps){const d=dist([r.lat,r.lon],c);if(d<bd){bd=d;best=c}}return best};
+const dFromMe=k=>{const r=ref(),c=r&&nearPole(k);return c?dist([r.lat,r.lon],c):null};
 function startLoc(){
   locErr="";
   if(!("geolocation" in navigator)){locErr="Questo browser non fornisce la posizione.";$("useLoc").checked=false;afterLoc();return}
@@ -58,38 +61,38 @@ function updateMaps(){
 }
 function afterLoc(){
   const on=$("useLoc").checked;
-  $("sortDist").disabled=!on; $("sortLbl").classList.toggle("dis",!on);
+  $("sortDist").disabled=!ref(); $("sortLbl").classList.toggle("dis",!ref());
   // prima opzione: alla prima posizione valida imposta la partenza sulla fermata utile più vicina
-  if(on&&pos&&!autoPicked&&!userPickedFrom&&!selOpen){
+  if(on&&pos&&!custom&&!autoPicked&&!userPickedFrom&&!selOpen){
     const n=nearestValid(); autoPicked=true;
     if(n&&n.k!==fromVal){fromVal=n.k;refreshSelects();render()}
   }
-  if(on&&pos&&!selOpen) refreshSelects();
+  if((on&&pos||custom)&&!selOpen) refreshSelects();
   renderLoc(); renderRide();
 }
 function renderLoc(){
-  const box=$("loc"), on=$("useLoc").checked;
-  box.classList.toggle("err",!!locErr);
-  if(locErr){box.hidden=false;box.textContent=locErr;return}
-  if(!on){box.hidden=true;return}
+  const box=$("loc"), on=$("useLoc").checked, cp=!!(custom&&custom.role==="from"), r=ref();
+  box.classList.toggle("err",!!locErr&&!cp);
+  if(locErr&&!cp){box.hidden=false;box.textContent=locErr;return}
+  if(!on&&!cp){box.hidden=true;return}
   box.hidden=false;
-  if(!pos){box.textContent="Ricerca della posizione…";return}
+  if(!r){box.textContent="Ricerca della posizione…";return}
   const n=nearestValid();
-  if(!n){box.textContent="Nessuna fermata utile con coordinate note vicino a te.";return}
-  box.innerHTML=`<span>Fermata utile più vicina: <b>${S[n.k][0]}</b> · ${fmtD(n.d)}${pos.acc>100?` (precisione ±${fmtD(pos.acc)})`:""}</span>`+
+  if(!n){box.textContent=cp?"Nessuna fermata utile con coordinate note per questa scelta.":"Nessuna fermata utile con coordinate note vicino a te.";return}
+  box.innerHTML=`<span>Fermata utile più vicina${cp?" al punto scelto":""}: <b>${S[n.k][0]}</b> · ${fmtD(n.d)}${r.acc>100?` (precisione ±${fmtD(r.acc)})`:""}</span>`+
     (n.k!==fromVal?`<button type="button" id="useNear">Parti da qui</button>`:"");
   const b=$("useNear"); if(b) b.onclick=()=>{fromVal=n.k;userPickedFrom=true;refreshSelects();render();renderLoc()};
 }
 
 
-const showDist=()=>$("useLoc").checked&&!!pos;
+const showDist=()=>!!ref();
 const dLbl=k=>{const d=showDist()?dFromMe(k):null;return S[k][0]+(d!=null?" ("+fmtD(d)+")":"")};
 function fillSelect(sel,allowed,value,placeholder,byDist){
   const keep=sel.cloneNode(false);
   const old=sel; sel=keep;
   if(placeholder){const o=new Option(placeholder,"");o.disabled=true;sel.appendChild(o)}
   if(byDist){
-    const g=document.createElement("optgroup");g.label="Per distanza da te";
+    const g=document.createElement("optgroup");g.label=custom&&custom.role==="from"?"Per distanza dal punto scelto":"Per distanza da te";
     allowed.map(k=>[k,dFromMe(k)]).sort((a,b)=>(a[1]??1e9)-(b[1]??1e9)||S[a[0]][0].localeCompare(S[b[0]][0],"it"))
       .forEach(([k,d])=>g.appendChild(new Option(dLbl(k),k)));
     sel.appendChild(g);
@@ -160,7 +163,7 @@ function refreshSelects(){
     return r.length>0;
   });
   fillSelect(toSel,served,toVal);
-  const byDist=$("useLoc").checked&&$("sortDist").checked&&!!pos;
+  const byDist=$("sortDist").checked&&!!ref();
   fillSelect(fromSel,valid,fromVal,valid.length?"Scegli la partenza":"Nessuna partenza utile",byDist);
   $("fromHint").textContent=`· ${valid.length} con corse per l'arrivo scelto`;
   if(!valid.includes(fromVal)) fromVal="";
@@ -307,13 +310,14 @@ function render(){
     list.appendChild(div);
   }
 }
-function refresh(){refreshSelects();render()}
-fromSel.addEventListener("change",()=>{fromVal=fromSel.value;userPickedFrom=true;updateMaps();render();renderLoc()});
+function refresh(){refreshSelects();render();if(window.pickUpdate) pickUpdate()}
+fromSel.addEventListener("change",()=>{fromVal=fromSel.value;userPickedFrom=true;updateMaps();render();renderLoc();if(window.pickUpdate) pickUpdate()});
 toSel.addEventListener("change",()=>{toVal=toSel.value;refresh();renderLoc()});
 $("hidePast").addEventListener("change",render);
 $("useLoc").addEventListener("change",()=>{
   if($("useLoc").checked){autoPicked=false;userPickedFrom=false;startLoc()} else {stopLoc();locErr=""}
   refreshSelects();render();afterLoc();
+  if(window.pickUpdate) pickUpdate();
 });
 $("sortDist").addEventListener("change",()=>{refreshSelects();render()});
 $("swap").addEventListener("click",()=>{
