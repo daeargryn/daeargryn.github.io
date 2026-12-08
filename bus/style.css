@@ -126,3 +126,36 @@ footer{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:
 footer p{margin:0}
 @media (max-width:420px){header{flex-direction:column;align-items:flex-start;gap:8px}.lb.big{font-size:18px}h1{font-size:24px}.times{font-size:18px}.row{gap:4px 10px;grid-template-columns:auto 1fr auto}.row .lb{grid-column:1;grid-row:2;justify-self:start}.row .meta{grid-column:2 / -1;grid-row:2}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+
+/* ---------- scelta punto su mappa / indirizzo ---------- */
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.pick>summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px;list-style:none;display:flex;gap:8px;align-items:center}
+.pick>summary::-webkit-details-marker{display:none}
+.pick>summary::before{content:"📍"}
+.pick>summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--muted);transition:transform .15s}
+.pick[open]>summary::after{transform:rotate(90deg)}
+.pick-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.pick-help,.pick-note{margin:0;font-size:13px;color:var(--muted)}
+.pick-note{color:var(--signal)}
+.addr{display:flex;gap:6px}
+.addr input{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.addr button,.pick-actions button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.addr button:disabled,.pick-actions button:disabled{opacity:.5;cursor:default}
+.addr-res{font-size:14px;color:var(--muted)}
+.addr-res ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.addr-res li button{width:100%;text-align:left;font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.pick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.map{height:300px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--bg);z-index:0}
+.near{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.near p{margin:0}
+.near-empty{color:var(--muted)}
+.near-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.near-list button{width:100%;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n g" "d g";gap:0 10px;align-items:center;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:48px}
+.near-list .nm{grid-area:n;font-weight:700}
+.near-list .d{grid-area:d;font-size:13px;color:var(--muted)}
+.near-list .go{grid-area:g;font-size:13px;font-weight:700;color:var(--accent)}
+.near-list button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pin{background:none;border:0}
+.pin span{display:block;width:22px;height:22px;margin:0 3px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--signal);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.leaflet-tooltip.stoptip{font-weight:700}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:brightness(.72) contrast(1.1) saturate(.75)}}

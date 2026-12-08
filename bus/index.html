@@ -39,6 +39,23 @@
     <div id="loc" class="loc" hidden></div>
   </div>
 
+  <details id="pickBox" class="pick">
+    <summary>Scegli un punto sulla mappa o cerca un indirizzo</summary>
+    <div class="pick-body">
+      <p class="pick-help">Tocca la mappa (o trascina il segnaposto) oppure cerca un indirizzo: ti dico le fermate più vicine, in linea d'aria.</p>
+      <div class="lines"><span class="flabel" id="roleLbl">Il punto è la</span><div class="chips" id="roleChips" role="radiogroup" aria-labelledby="roleLbl"></div></div>
+      <form id="addrForm" class="addr" role="search">
+        <input type="search" id="addr" placeholder="Indirizzo o luogo, es. Via Roma 10, Cosenza" aria-label="Indirizzo o luogo" autocomplete="off" enterkeyhint="search">
+        <button type="submit" id="addrGo">Cerca</button>
+      </form>
+      <div id="addrRes" class="addr-res" hidden></div>
+      <div class="pick-actions"><button type="button" id="myPos">📍 Dalla mia posizione</button><button type="button" id="clearPt" hidden>Rimuovi il punto</button></div>
+      <div id="map" class="map" aria-label="Mappa per scegliere un punto"></div>
+      <div id="near" class="near" aria-live="polite"></div>
+      <p class="pick-note" id="mapErr" hidden></p>
+    </div>
+  </details>
+
   <div class="opts">
     <span id="count"></span>
     <label><input type="checkbox" id="hidePast"> Nascondi corse già passate</label>
@@ -48,10 +65,12 @@
 
   <footer>
     <p>Orari dai quadri della Regione Calabria (linee 136, 138, 157, periodicità feriale; per la linea 138 anche festiva ed estiva/non scolastica, esclusa la diramazione Canaletta). Le linee 136 e 138 seguono il calendario universitario; le corse “periodo scolastico” sono segnalate. I festivi riconosciuti sono domeniche e festività nazionali.</p>
+    <p>Mappa © contributori <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>; la ricerca degli indirizzi usa Nominatim (OpenStreetMap): il testo cercato viene inviato a quel servizio. Le distanze dalle fermate sono in linea d'aria.</p>
     <p>Le fermate “a richiesta” vanno prenotate al conducente o segnalate alla fermata. Le fermate barrate sono attraversate senza sosta. Tocca una corsa per vedere il percorso completo.</p>
   </footer>
 </div>
 
 <script src="core.js" defer></script>
 <script src="app.js" defer></script>
+<script src="mappa.js" defer></script>
 </body></html>
