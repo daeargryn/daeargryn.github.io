@@ -37,6 +37,18 @@ h1{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1.05;
 .ico svg{width:28px;height:28px}
 .tool b{display:block;font-family:var(--f-display);font-size:22px;font-weight:700;line-height:1.1}
 .tool span{font-size:13px;color:var(--muted)}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cat>summary h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.1;flex:1}
+.cat>summary .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat>summary .chev{width:20px;height:20px;color:var(--muted);transition:transform .15s}
+.cat[open]>summary .chev{transform:rotate(180deg)}
+.cat .grid{padding:0 12px 12px}
+.cat .tool{background:var(--bg)}
+.empty{margin:0;padding:0 16px 16px;font-size:14px;color:var(--muted)}
+.cats{display:flex;flex-direction:column;gap:12px}
 .warn{margin:0;font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px}
 .warn b{color:var(--fg)}
 footer{font-size:12px;color:var(--muted)}
@@ -49,40 +61,51 @@ footer{font-size:12px;color:var(--muted)}
     <p class="sub" id="today"></p>
   </header>
 
-  <!-- Per aggiungere un tool: crea una cartella (es. /meteo/index.html) e copia un blocco <a class="tool"> qui sotto. -->
-  <nav class="grid" aria-label="Tool">
-    <a class="tool" href="bus/">
-      <span class="ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-2M16 21v-2M7.5 14.5h.01M16.5 14.5h.01M8 6.5h8"/><path d="M6 17h12v2H6z"/>
-        </svg>
-      </span>
-      <div><b>Bus</b><span>Linee 136 · 138 · 157 · Cosenza – Rende – Unical</span></div>
-    </a>
-    <a class="tool" href="aeroporto/">
-      <span class="ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.5 21l1.5-6 7.3 3.2.7-1.7-6.2-5.6 1.7-5.4c.3-1-.2-2-1.1-2.3-.9-.3-1.9.1-2.3 1L9.2 9.7 4.1 8.9 3.3 10.7l5.4 3.3-1.8 3.6-2.9.2z"/>
-        </svg>
-      </span>
-      <div><b>Aeroporto</b><span>Crotone – Sant'Anna · navetta per i voli</span></div>
-    </a>
-    <a class="tool" href="3d/">
-      <span class="ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>
-        </svg>
-      </span>
-      <div><b>Viewer 3D</b><span>STL · 3MF · colori per parte · rotazione</span></div>
-    </a>
-    <a class="tool" href="json/">
-      <span class="ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 3H6.5A1.5 1.5 0 0 0 5 4.5v4A1.5 1.5 0 0 1 3.5 10 1.5 1.5 0 0 1 5 11.5v4A1.5 1.5 0 0 0 6.5 17H8M16 3h1.5A1.5 1.5 0 0 1 19 4.5v4a1.5 1.5 0 0 0 1.5 1.5 1.5 1.5 0 0 0-1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H16"/>
-        </svg>
-      </span>
-      <div><b>Schede JSON</b><span>un JSON per riga · schede espandibili</span></div>
-    </a>
+  <!-- Per aggiungere un tool: crea una cartella (es. /meteo/index.html) e copia un blocco <a class="tool"> nella categoria giusta.
+       Categorie e tool vanno tenuti in ordine alfabetico. -->
+  <nav class="cats" aria-label="Tool">
+    <details class="cat" open>
+      <summary><h2>Trasporti</h2><span class="n"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="grid">
+        <a class="tool" href="aeroporto/">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.5 21l1.5-6 7.3 3.2.7-1.7-6.2-5.6 1.7-5.4c.3-1-.2-2-1.1-2.3-.9-.3-1.9.1-2.3 1L9.2 9.7 4.1 8.9 3.3 10.7l5.4 3.3-1.8 3.6-2.9.2z"/>
+            </svg>
+          </span>
+          <div><b>Aeroporto</b><span>Crotone – Sant'Anna · navetta per i voli</span></div>
+        </a>
+        <a class="tool" href="bus/">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-2M16 21v-2M7.5 14.5h.01M16.5 14.5h.01M8 6.5h8"/><path d="M6 17h12v2H6z"/>
+            </svg>
+          </span>
+          <div><b>Bus</b><span>Linee 136 · 138 · 157 · Cosenza – Rende – Unical</span></div>
+        </a>
+      </div>
+    </details>
+    <details class="cat">
+      <summary><h2>Visualizzazione</h2><span class="n"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="grid">
+        <a class="tool" href="json/">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H6.5A1.5 1.5 0 0 0 5 4.5v4A1.5 1.5 0 0 1 3.5 10 1.5 1.5 0 0 1 5 11.5v4A1.5 1.5 0 0 0 6.5 17H8M16 3h1.5A1.5 1.5 0 0 1 19 4.5v4a1.5 1.5 0 0 0 1.5 1.5 1.5 1.5 0 0 0-1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H16"/>
+            </svg>
+          </span>
+          <div><b>Schede JSON</b><span>un JSON per riga · schede espandibili</span></div>
+        </a>
+        <a class="tool" href="3d/">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>
+            </svg>
+          </span>
+          <div><b>Viewer 3D</b><span>STL · 3MF · colori per parte · rotazione</span></div>
+        </a>
+      </div>
+    </details>
   </nav>
 
   <p class="warn" role="note"><b>Attenzione:</b> i dati (orari, fermate, posizioni) sono ricavati automaticamente da fonti pubbliche e possono essere incompleti, non aggiornati o errati. Verifica sempre con le fonti ufficiali.</p>
@@ -91,6 +114,7 @@ footer{font-size:12px;color:var(--muted)}
 </div>
 <script>
 try{document.getElementById("today").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase())}catch(e){}
+document.querySelectorAll(".cat").forEach(d=>{const n=d.querySelectorAll(".tool").length;d.querySelector(".n").textContent=n+" tool"});
 </script>
 </body>
 </html>
