@@ -18,7 +18,7 @@ const poles=k=>DEP[k]||(C(k)?[C(k)]:[]);
 let pos=null, watchId=null, locErr="", autoPicked=false, userPickedFrom=false;
 // punto scelto sulla mappa / da indirizzo (mappa.js): {lat,lon,label,role:"from"|"to"}. Se è per la partenza, sostituisce la posizione GPS nei calcoli di distanza
 let custom=null;
-const posFresh=()=>pos&&Date.now()-pos.ts<90000;
+const posFresh=()=>pos&&Date.now()-pos.ts<180000;
 const ref=()=>custom&&custom.role==="from"?{lat:custom.lat,lon:custom.lon,acc:0}:pos;
 const nearPole=k=>{const ps=poles(k),r=ref();if(!r) return ps[0]||null;
   let best=null,bd=Infinity;for(const c of ps){const d=dist([r.lat,r.lon],c);if(d<bd){bd=d;best=c}}return best};
@@ -199,29 +199,60 @@ const rideKey=r=>[r.line,r.parts.map(p=>p.tr.id+"@"+p.i+"-"+p.j).join("+")].join
 function startRide(r){
   const seq=[];
   r.parts.forEach((p,pi)=>{for(let k=p.i;k<=p.j;k++){if(pi>0&&k===p.i) continue;if(p.tr.t[k]==null) continue;seq.push({k:p.tr.stops[k],t:p.tr.t[k],line:p.tr.line,id:p.tr.id,c:CP(p.tr.stops[k],p.tr)})}});
-  ride={r,seq,cur:0,at:-1,src:"orario"};
+  ride={r,seq,cur:0,at:-1,src:"orario",locked:false,why:""};
+  // il percorso si segue con la posizione: se era disattivata, la si attiva (il browser chiede il permesso)
+  if(!$("useLoc").checked){$("useLoc").checked=true;autoPicked=true;userPickedFrom=true;startLoc();saveState()}
   try{localStorage.setItem("l157ride",JSON.stringify({key:rideKey(r),day:new Date().toDateString(),o:fromVal,d:toVal,line:r.line}))}catch(e){}
   renderRide(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function endRide(){ride=null;try{localStorage.removeItem("l157ride")}catch(e){}renderRide()}
+// distanza (m) di un punto dal segmento a→b e posizione t∈[0,1] della proiezione (piano locale, valido su pochi km)
+function projSeg(a,b,p){
+  const kx=111320*Math.cos(p[0]*Math.PI/180),ky=110540;
+  const ax=(a[1]-p[1])*kx,ay=(a[0]-p[0])*ky,bx=(b[1]-p[1])*kx,by=(b[0]-p[0])*ky;
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+  const t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;
+  return {d:Math.hypot(ax+t*dx,ay+t*dy),t};
+}
+const RIDE_MAXACC=400, RIDE_MAXOFF=500, RIDE_FRESH=180000;
 function updateRide(){
   if(!ride) return;
   const seq=ride.seq, n=seq.length, {sec}=nowInfo(), nowM=sec/60;
-  const gps=$("useLoc").checked&&posFresh()&&pos.acc<=150&&seq.every(s=>s.c);
-  if(gps){
-    // fermate candidate: da quella appena passata in avanti, senza saltare troppo (evita i giri che ripassano negli stessi punti)
-    const me=[pos.lat,pos.lon], lo=Math.max(0,ride.cur-1), hi=Math.min(n-1,ride.cur+6);
-    let bi=lo,bd=Infinity;
-    for(let x=lo;x<=hi;x++){const d=dist(me,seq[x].c);if(d<bd){bd=d;bi=x}}
+  // posizione: fonte principale. L'orario serve solo se la posizione manca, è imprecisa o sei lontano dal percorso
+  let why="";
+  if(!$("useLoc").checked) why="posizione disattivata";
+  else if(!pos) why=locErr||"posizione non ancora disponibile";
+  else if(Date.now()-pos.ts>RIDE_FRESH) why="posizione non aggiornata";
+  else if(pos.acc>RIDE_MAXACC) why="posizione troppo imprecisa (±"+fmtD(pos.acc)+")";
+  let fix=null;
+  if(!why){
+    const me=[pos.lat,pos.lon];
+    // all'inizio si cerca su tutto il percorso; poi in una finestra attorno alla fermata corrente (evita salti dove il giro ripassa negli stessi punti)
+    const lo=ride.locked?Math.max(0,ride.cur-2):0, hi=ride.locked?Math.min(n-2,ride.cur+6):n-2;
+    let best=null;
+    for(let x=lo;x<=hi;x++){
+      const A=seq[x].c,B=seq[x+1].c;if(!A||!B) continue;
+      const p=projSeg(A,B,me);
+      if(!best||p.d<best.d-1) best={x,d:p.d,t:p.t};
+    }
+    if(!best) why="coordinate delle fermate mancanti";
+    else if(best.d>RIDE_MAXOFF) why="sei a "+fmtD(best.d)+" dal percorso";
+    else fix=best;
+  }
+  if(fix){
+    const x=fix.x, me=[pos.lat,pos.lon];
+    const dA=seq[x].c?dist(me,seq[x].c):Infinity, dB=seq[x+1].c?dist(me,seq[x+1].c):Infinity;
     let next,at=-1;
-    if(bd<=60){at=bi;next=bi+1}
-    else if(bi<n-1&&dist(me,seq[bi+1].c)<dist(seq[bi].c,seq[bi+1].c)) next=bi+1; // già oltre bi, verso bi+1
-    else next=bi;
-    ride.cur=Math.max(ride.cur,Math.min(next,n)); ride.at=at; ride.src="gps"; ride.dist=bd;
+    if(dB<=60){at=x+1;next=x+2}
+    else if(dA<=60){at=x;next=x+1}
+    else if(x===0&&fix.t<=0.02) next=0;     // non sei ancora arrivato alla prima fermata
+    else next=x+1;
+    next=Math.min(next,n);
+    ride.cur=ride.locked?Math.max(ride.cur,next):next;ride.at=at;ride.src="gps";ride.dist=Math.min(dA,dB);ride.off=fix.d;ride.locked=true;ride.why="";
   }else{
     let next=seq.findIndex(s=>s.t>nowM); if(next<0) next=n;
     const atI=seq.findIndex(s=>Math.abs(s.t-nowM)<0.75);
-    ride.cur=next; ride.at=atI; ride.src="orario";
+    ride.cur=next; ride.at=atI; ride.src="orario"; ride.why=why; ride.locked=false;
   }
 }
 function renderRide(){
@@ -240,8 +271,8 @@ function renderRide(){
       <span class="sub2">Prevista alle <b>${fmt(next.t)}</b>${eta>0?` · tra ${eta} min`:eta<0?` · in ritardo di ${-eta} min sull'orario`:""}${S[next.k][2]?" · a richiesta: prenota la fermata":""}</span>
       <span class="sub2">${cur===n-1?"<b>Scendi alla prossima</b>":`Scendi a <b>${S[dest.k][0]}</b> tra ${left} fermate`} · arrivo ${fmt(dest.t)}</span></div>`;
   }
-  const src=ride.src==="gps"?`In base alla tua posizione (±${fmtD(pos.acc)}).`:
-    ($("useLoc").checked?"In base all'orario: posizione non ancora disponibile o coordinate mancanti.":"In base all'orario (posizione disattivata).");
+  const src=ride.src==="gps"?`In base alla tua posizione (±${fmtD(pos.acc)}) · a ${fmtD(ride.off)} dal percorso.`:
+    `In base all'orario${ride.why?": "+ride.why:""}.`;
   let tl="";
   seq.forEach((s,x)=>{
     const st=S[s.k], cls=["stop","in",x===0||x===n-1?"end":"",x<cur?"past":"",x===cur?"nx":"",x===0?"first":"",x===n-1?"last":""].join(" ");
