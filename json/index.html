@@ -1,0 +1,47 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schede JSON</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap">
+  <a class="home" href="../">← I miei tool</a>
+  <header>
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6.5A1.5 1.5 0 0 0 5 4.5v4A1.5 1.5 0 0 1 3.5 10 1.5 1.5 0 0 1 5 11.5v4A1.5 1.5 0 0 0 6.5 17H8M16 3h1.5A1.5 1.5 0 0 1 19 4.5v4a1.5 1.5 0 0 0 1.5 1.5A1.5 1.5 0 0 0 19 11.5v4a1.5 1.5 0 0 1-1.5 1.5H16"/></svg></span>
+    <div><h1>Schede JSON</h1><p class="sub">Carica un file con uno o più JSON e consultali come schede.</p></div>
+  </header>
+
+  <section id="drop" class="drop" tabindex="-1">
+    <div class="drop-row">
+      <button type="button" id="open" class="primary">Scegli file…</button>
+      <button type="button" id="sample">Prova con un esempio</button>
+      <input type="file" id="file" multiple hidden>
+    </div>
+    <p class="hint">Oppure trascina qui uno o più file. Vanno bene un JSON, un array, più JSON uno dopo l'altro o un JSON per riga (.json, .jsonl, .ndjson, .txt…).</p>
+    <details class="paste"><summary>Incolla del testo</summary>
+      <textarea id="paste" rows="5" spellcheck="false" placeholder='{"nome":"Mario"}'></textarea>
+      <button type="button" id="pasteGo">Mostra</button>
+    </details>
+    <p id="msg" class="msg" role="status" hidden></p>
+  </section>
+
+  <section id="viewer" hidden>
+    <div class="bar">
+      <div class="field"><label for="fTitle">Titolo</label><select id="fTitle"></select></div>
+      <div class="field"><label for="fDesc">Descrizione</label><select id="fDesc"></select></div>
+    </div>
+    <div class="bar2">
+      <input type="search" id="q" placeholder="Cerca nelle schede" aria-label="Cerca nelle schede" autocomplete="off">
+      <button type="button" id="expAll">Espandi tutto</button>
+      <button type="button" id="colAll">Comprimi tutto</button>
+    </div>
+    <div id="hintBox" class="notice" hidden></div>
+    <div class="opts"><span id="count"></span><label><input type="checkbox" id="splitArr" checked> Un array = una scheda per elemento</label></div>
+    <div id="list" class="list"></div>
+    <button type="button" id="more" class="more" hidden></button>
+  </section>
+
+  <footer><p>Tutto resta nel browser: i file non vengono inviati da nessuna parte. Per file molto grandi le schede si mostrano a gruppi.</p></footer>
+</div>
+<script src="app.js"></script>
+</body></html>
