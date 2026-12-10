@@ -203,6 +203,7 @@ function startRide(r){
   // il percorso si segue con la posizione: se era disattivata, la si attiva (il browser chiede il permesso)
   if(!$("useLoc").checked){$("useLoc").checked=true;autoPicked=true;userPickedFrom=true;startLoc();saveState()}
   try{localStorage.setItem("l157ride",JSON.stringify({key:rideKey(r),day:new Date().toDateString(),o:fromVal,d:toVal,line:r.line}))}catch(e){}
+  if(window.rideNotifAsk) rideNotifAsk();      // dentro il gesto dell'utente: serve per chiedere il permesso
   renderRide(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function endRide(){ride=null;try{localStorage.removeItem("l157ride")}catch(e){}renderRide()}
@@ -257,7 +258,7 @@ function updateRide(){
 }
 function renderRide(){
   const box=$("ride");
-  if(!ride){box.hidden=true;box.innerHTML="";return}
+  if(!ride){box.hidden=true;box.innerHTML="";if(window.rideNotify) rideNotify();return}
   updateRide();
   const {seq,cur,r}=ride, n=seq.length, {sec}=nowInfo(), nowM=sec/60;
   const dest=seq[n-1], next=seq[cur];
@@ -282,9 +283,12 @@ function renderRide(){
   const wasOpen=!!box.querySelector("details[open]");
   box.innerHTML=`<div class="ride-top"><span class="ttl">In viaggio · ${badge(r.line)} corsa ${r.ids.join(" / ")}</span><button type="button" id="endRide">Termina</button></div>
     ${head}<div class="ride-src">${src}</div>
+    ${window.rideOptsHTML?rideOptsHTML():""}
     <details${wasOpen?" open":""}><summary>Percorso con fermate passate</summary><div class="seg" data-l="${r.line}" style="padding-top:8px">${tl}</div></details>`;
   box.hidden=false;
   $("endRide").onclick=endRide;
+  if(window.rideOptsBind) rideOptsBind(box);
+  if(window.rideNotify) rideNotify();
 }
 setInterval(()=>{if(ride) renderRide()},20000);
 
